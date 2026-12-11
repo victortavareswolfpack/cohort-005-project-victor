@@ -57,9 +57,6 @@ function LessonColumn({ data }: { data: FullLessonData }) {
         <LessonVideo data={data} videoUrl={lesson.videoUrl} />
       )}
 
-      {/* Note — under the video, so the Student can write while they watch */}
-      {currentUserId && <LessonNote key={lesson.id} note={data.note} />}
-
       <LessonContent
         contentHtml={data.contentHtml}
         hasVideo={!!lesson.videoUrl}
@@ -81,6 +78,10 @@ function LessonColumn({ data }: { data: FullLessonData }) {
           nextLesson={data.nextLesson}
         />
       )}
+
+      {/* Ticket #2 asked for the Note to sit with the discussion at the
+          bottom, so the Student's private and shared thoughts form one area. */}
+      {currentUserId && <LessonNote key={lesson.id} note={data.note} />}
 
       {/* Questions & Discussion — confidential to people with access */}
       <CommentThread
