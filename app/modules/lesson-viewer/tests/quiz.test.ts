@@ -223,6 +223,16 @@ describe("computeResult", () => {
     ).toBeNull();
   });
 
+  it("keeps no attempt when one of its answers cannot be saved", () => {
+    expect(answer({ [added.questions[0].id]: 99999 })).toBeNull();
+    const attempts = world.db
+      .select()
+      .from(schema.quizAttempts)
+      .where(eq(schema.quizAttempts.userId, world.user.id))
+      .all();
+    expect(attempts).toEqual([]);
+  });
+
   it("scores a quiz with no questions as zero", () => {
     const empty = addQuiz(world.db, lessonId, []);
     expect(

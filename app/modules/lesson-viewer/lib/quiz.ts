@@ -1,5 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
+  QuestionType,
   quizAnswers,
   quizAttempts,
   quizOptions,
@@ -23,16 +24,25 @@ export function getQuizWithQuestions(db: Db, quizId: number) {
     .orderBy(quizQuestions.position)
     .all();
 
-  const questionsWithOptions = questions.map((question) => {
-    const options = db
-      .select()
-      .from(quizOptions)
-      .where(eq(quizOptions.questionId, question.id))
-      .all();
-    return { ...question, options };
-  });
+  const options = optionsFor(
+    db,
+    questions.map((q) => q.id)
+  );
+  const questionsWithOptions = questions.map((question) => ({
+    ...question,
+    options: options.filter((o) => o.questionId === question.id),
+  }));
 
   return { ...quiz, questions: questionsWithOptions };
+}
+
+function optionsFor(db: Db, questionIds: number[]) {
+  if (questionIds.length === 0) return [];
+  return db
+    .select()
+    .from(quizOptions)
+    .where(inArray(quizOptions.questionId, questionIds))
+    .all();
 }
 
 export function getBestAttempt(db: Db, userId: number, quizId: number) {
@@ -64,35 +74,27 @@ export type QuestionResult = {
 
 type QuizQuestion = typeof quizQuestions.$inferSelect;
 
-function correctOptionFor(db: Db, question: QuizQuestion): number | null {
-  if (question.questionType === "multiple_choice") {
-    const opts = db
-      .select()
-      .from(quizOptions)
-      .where(eq(quizOptions.questionId, question.id))
-      .all();
-    const correctOpt = opts.find((o) => o.isCorrect === true);
-    return correctOpt ? correctOpt.id : null;
-  }
-  if (question.questionType === "true_false") {
-    const correctOpt = db
-      .select()
-      .from(quizOptions)
-      .where(
-        and(
-          eq(quizOptions.questionId, question.id),
-          eq(quizOptions.isCorrect, true)
-        )
-      )
-      .get();
-    return correctOpt ? correctOpt.id : null;
-  }
-  return null;
+type QuizOption = typeof quizOptions.$inferSelect;
+
+const MARKED_TYPES: ReadonlySet<string> = new Set([
+  QuestionType.MultipleChoice,
+  QuestionType.TrueFalse,
+]);
+
+function correctOptionFor(
+  question: QuizQuestion,
+  options: QuizOption[]
+): number | null {
+  if (!MARKED_TYPES.has(question.questionType)) return null;
+  const correct = options.find(
+    (o) => o.questionId === question.id && o.isCorrect === true
+  );
+  return correct ? correct.id : null;
 }
 
 function markQuestion(
-  db: Db,
   question: QuizQuestion,
+  options: QuizOption[],
   selected: number | undefined
 ): QuestionResult {
   if (!selected) {
@@ -103,7 +105,7 @@ function markQuestion(
       correctOptionId: null,
     };
   }
-  const correctOptionId = correctOptionFor(db, question);
+  const correctOptionId = correctOptionFor(question, options);
   return {
     questionId: question.id,
     correct: selected === correctOptionId,
@@ -117,21 +119,22 @@ function saveAttempt(
   attempt: { userId: number; quizId: number; score: number; passed: boolean },
   questionResults: QuestionResult[]
 ) {
-  const saved = db.insert(quizAttempts).values(attempt).returning().get();
-
-  for (const result of questionResults) {
-    if (result.selectedOptionId !== null) {
-      db.insert(quizAnswers)
-        .values({
-          attemptId: saved.id,
-          questionId: result.questionId,
-          selectedOptionId: result.selectedOptionId,
-        })
-        .run();
-    }
-  }
-
-  return saved;
+  return db.transaction((tx) => {
+    const saved = tx.insert(quizAttempts).values(attempt).returning().get();
+    const answers = questionResults.flatMap((result) =>
+      result.selectedOptionId === null
+        ? []
+        : [
+            {
+              attemptId: saved.id,
+              questionId: result.questionId,
+              selectedOptionId: result.selectedOptionId,
+            },
+          ]
+    );
+    if (answers.length > 0) tx.insert(quizAnswers).values(answers).run();
+    return saved;
+  });
 }
 
 /**
@@ -157,8 +160,12 @@ export function computeResult(
       .orderBy(quizQuestions.position)
       .all();
 
+    const options = optionsFor(
+      db,
+      questions.map((q) => q.id)
+    );
     const questionResults = questions.map((q) =>
-      markQuestion(db, q, selectedAnswers[q.id])
+      markQuestion(q, options, selectedAnswers[q.id])
     );
     const correct = questionResults.filter((r) => r.correct).length;
     const total = questions.length;
