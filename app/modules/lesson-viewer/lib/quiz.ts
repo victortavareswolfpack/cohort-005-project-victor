@@ -1,6 +1,5 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
-  QuestionType,
   quizAnswers,
   quizAttempts,
   quizOptions,
@@ -37,7 +36,6 @@ export function getQuizWithQuestions(db: Db, quizId: number) {
 }
 
 function optionsFor(db: Db, questionIds: number[]) {
-  if (questionIds.length === 0) return [];
   return db
     .select()
     .from(quizOptions)
@@ -86,16 +84,10 @@ type QuizQuestion = typeof quizQuestions.$inferSelect;
 
 type QuizOption = typeof quizOptions.$inferSelect;
 
-const MARKED_TYPES: ReadonlySet<string> = new Set([
-  QuestionType.MultipleChoice,
-  QuestionType.TrueFalse,
-]);
-
 function correctOptionFor(
   question: QuizQuestion,
   options: QuizOption[]
 ): number | null {
-  if (!MARKED_TYPES.has(question.questionType)) return null;
   const correct = options.find(
     (o) => o.questionId === question.id && o.isCorrect === true
   );
