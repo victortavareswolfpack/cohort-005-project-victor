@@ -1,4 +1,4 @@
-import { eq, or } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { categories, courses, lessons, modules, users } from "~/db/schema";
 import type { Db } from "./db";
 
@@ -44,15 +44,12 @@ function getCourseModules(db: Db, courseId: number) {
 
   const moduleIds = courseModules.map((m) => m.id);
 
-  const courseLessons =
-    moduleIds.length > 0
-      ? db
-          .select()
-          .from(lessons)
-          .where(or(...moduleIds.map((mid) => eq(lessons.moduleId, mid))))
-          .orderBy(lessons.position)
-          .all()
-      : [];
+  const courseLessons = db
+    .select()
+    .from(lessons)
+    .where(inArray(lessons.moduleId, moduleIds))
+    .orderBy(lessons.position)
+    .all();
 
   return courseModules.map((mod) => ({
     ...mod,
