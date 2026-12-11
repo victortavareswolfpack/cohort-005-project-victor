@@ -9,6 +9,8 @@ import {
   setUp,
 } from "./fixtures";
 
+const NOW = new Date("2026-03-01T12:00:00.000Z");
+
 let world: ReturnType<typeof setUp>;
 let video: {
   id: number;
@@ -54,12 +56,20 @@ describe("recordLessonVisit", () => {
   });
 
   it("keeps a completed lesson completed", () => {
-    markLessonComplete(world.db, world.user.id, video.id);
+    markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: video.id },
+      NOW
+    );
     expect(visit().lessonStatus).toBe(LessonProgressStatus.Completed);
   });
 
   it("shows a completed lesson as completed in the course map", () => {
-    markLessonComplete(world.db, world.user.id, video.id);
+    markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: video.id },
+      NOW
+    );
     expect(visit().lessonProgressMap).toStrictEqual({
       [video.id]: LessonProgressStatus.Completed,
     });
@@ -73,14 +83,22 @@ describe("recordLessonVisit", () => {
     );
     const mod = addModule(world.db, other.id, { title: "Else", position: 1 });
     const elsewhere = addLesson(world.db, mod.id, { title: "X", position: 1 });
-    markLessonComplete(world.db, world.user.id, elsewhere.id);
+    markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: elsewhere.id },
+      NOW
+    );
     expect(visit().lessonProgressMap).toStrictEqual({
       [video.id]: LessonProgressStatus.InProgress,
     });
   });
 
   it("lists progress for every lesson the Student has touched", () => {
-    markLessonComplete(world.db, world.user.id, reading.id);
+    markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: reading.id },
+      NOW
+    );
     expect(visit().lessonProgressMap).toEqual({
       [video.id]: LessonProgressStatus.InProgress,
       [reading.id]: LessonProgressStatus.Completed,
@@ -88,7 +106,11 @@ describe("recordLessonVisit", () => {
   });
 
   it("ignores another Student's progress", () => {
-    markLessonComplete(world.db, world.instructor.id, reading.id);
+    markLessonComplete(
+      world.db,
+      { userId: world.instructor.id, lessonId: reading.id },
+      NOW
+    );
     expect(visit().lessonProgressMap).toEqual({
       [video.id]: LessonProgressStatus.InProgress,
     });
@@ -204,16 +226,24 @@ describe("recordLessonVisit", () => {
 
 describe("markLessonComplete", () => {
   it("completes a lesson the Student has not opened", () => {
-    const row = markLessonComplete(world.db, world.user.id, reading.id);
+    const row = markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: reading.id },
+      NOW
+    );
     expect(row.status).toBe(LessonProgressStatus.Completed);
-    expect(row.completedAt).not.toBeNull();
+    expect(row.completedAt).toBe(NOW.toISOString());
   });
 
   it("completes a lesson in progress, keeping one row", () => {
     visit();
-    const row = markLessonComplete(world.db, world.user.id, video.id);
+    const row = markLessonComplete(
+      world.db,
+      { userId: world.user.id, lessonId: video.id },
+      NOW
+    );
     expect(row.status).toBe(LessonProgressStatus.Completed);
-    expect(row.completedAt).not.toBeNull();
+    expect(row.completedAt).toBe(NOW.toISOString());
     expect(visit().lessonStatus).toBe(LessonProgressStatus.Completed);
   });
 });
