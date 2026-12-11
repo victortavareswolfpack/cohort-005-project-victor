@@ -5,7 +5,12 @@ import { HelpCircle, RotateCcw, Trophy } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { QuizResultCard } from "./quiz-result";
-import type { Quiz, QuizQuestion, QuizResult } from "./quiz-types";
+import type {
+  LessonQuiz as Quiz,
+  QuizResult,
+} from "~/modules/lesson-viewer/quiz";
+
+type QuizQuestion = Quiz["questions"][number];
 
 type Answers = Record<number, number>;
 

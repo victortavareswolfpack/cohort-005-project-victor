@@ -9,10 +9,11 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import type {
   QuestionResult,
-  Quiz,
-  QuizQuestion,
+  LessonQuiz as Quiz,
   QuizResult,
-} from "./quiz-types";
+} from "~/modules/lesson-viewer/quiz";
+
+type QuizQuestion = Quiz["questions"][number];
 
 export function QuizResultCard({
   quiz,

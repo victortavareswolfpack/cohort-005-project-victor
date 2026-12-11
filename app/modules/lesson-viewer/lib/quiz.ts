@@ -72,6 +72,16 @@ export type QuestionResult = {
   correctOptionId: number | null;
 };
 
+export type QuizResult = {
+  attemptId: number;
+  score: number;
+  passed: boolean;
+  grade: string;
+  totalCorrect: number;
+  totalQuestions: number;
+  questionResults: QuestionResult[];
+};
+
 type QuizQuestion = typeof quizQuestions.$inferSelect;
 
 type QuizOption = typeof quizOptions.$inferSelect;
@@ -145,7 +155,7 @@ export function computeResult(
   db: Db,
   { userId, quizId }: { userId: number; quizId: number },
   selectedAnswers: Record<number, number>
-) {
+): QuizResult | null {
   try {
     const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();
     if (!quiz) {
