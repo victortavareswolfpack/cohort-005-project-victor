@@ -9,21 +9,20 @@ export function useAutoplay() {
     try {
       setEnabled(localStorage.getItem(AUTOPLAY_KEY) === "true");
     } catch {
-      /* silently fail */
+      // Storage can be blocked (private mode, browser settings); autoplay
+      // then starts off, which is the default anyway.
     }
   }, []);
 
   const toggle = useCallback(() => {
-    setEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(AUTOPLAY_KEY, String(next));
-      } catch {
-        /* silently fail */
-      }
-      return next;
-    });
-  }, []);
+    const next = !enabled;
+    setEnabled(next);
+    try {
+      localStorage.setItem(AUTOPLAY_KEY, String(next));
+    } catch {
+      // Blocked storage only means the choice is not remembered.
+    }
+  }, [enabled]);
 
   return [enabled, toggle] as const;
 }

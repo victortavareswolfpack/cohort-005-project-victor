@@ -18,7 +18,6 @@ function useMarkComplete(
     fetcher.state !== "idle" &&
     fetcher.formData?.get("intent") === "mark-complete";
 
-  // Navigate to next lesson after marking complete
   useEffect(() => {
     if (justCompleted && nextLesson) {
       navigate(`/courses/${courseSlug}/lessons/${nextLesson.id}`);

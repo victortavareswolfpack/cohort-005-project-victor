@@ -40,7 +40,7 @@ import { isBookmarked, toggleBookmark } from "~/lib/bookmarks.server";
 import { getNote, saveNote } from "~/lib/notes.server";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 import { renderMarkdown } from "~/lib/markdown.server";
-import { parseFormData } from "~/lib/validation";
+import { parseFormData, parseParams } from "~/lib/validation";
 import { db } from "~/db";
 import { Button } from "~/components/ui/button";
 import { FullLesson } from "~/components/lesson/full-lesson";
@@ -73,6 +73,41 @@ const deleteCommentSchema = z.object({
   intent: z.literal("delete-comment"),
   commentId: z.coerce.number().int(),
 });
+
+const lessonParamsSchema = z.object({
+  lessonId: z.coerce.number().int().positive(),
+});
+
+const submitQuizSchema = z.object({
+  quizId: z.coerce.number().int().positive(),
+});
+
+const quizAnswerSchema = z.object({
+  questionId: z.coerce.number().int().positive(),
+  optionId: z.coerce.number().int().positive(),
+});
+
+const ANSWER_FIELD_PREFIX = "question-";
+
+/**
+ * The Student's answers, keyed by question id, from fields named
+ * `question-{questionId}` whose value is the chosen option id. A field that
+ * does not parse counts as unanswered.
+ */
+function selectedAnswersFrom(formData: FormData): Record<number, number> {
+  const selected: Record<number, number> = {};
+  for (const [key, value] of formData.entries()) {
+    if (!key.startsWith(ANSWER_FIELD_PREFIX)) continue;
+    const parsed = quizAnswerSchema.safeParse({
+      questionId: key.slice(ANSWER_FIELD_PREFIX.length),
+      optionId: value,
+    });
+    if (parsed.success) {
+      selected[parsed.data.questionId] = parsed.data.optionId;
+    }
+  }
+  return selected;
+}
 
 /**
  * The course named by this route's slug, through this lesson. A lesson in
@@ -116,7 +151,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const { course, person, enrolled, view, take, manage } = decisions;
   const currentUserId = person?.id ?? null;
-  const lessonId = Number(params.lessonId);
+  const { lessonId } = parseParams(params, lessonParamsSchema);
 
   const courseWithDetails = getCourseWithDetails(db, course.id);
   const lesson = getLessonById(db, lessonId);
@@ -181,7 +216,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     : false;
   const note = currentUserId ? getNote(db, currentUserId, lessonId) : undefined;
 
-  // Render lesson content from Markdown to HTML server-side
   const contentHtml = lesson.content
     ? await renderMarkdown(lesson.content)
     : null;
@@ -243,7 +277,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     ref
   );
   const currentUserId = person.id;
-  const lessonId = Number(params.lessonId);
+  const { lessonId } = parseParams(params, lessonParamsSchema);
 
   if (
     intent === "create-comment" ||
@@ -355,10 +389,11 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
 
   if (intent === "submit-quiz") {
-    const quizId = Number(formData.get("quizId"));
-    if (isNaN(quizId)) {
+    const parsed = parseFormData(formData, submitQuizSchema);
+    if (!parsed.success) {
       throw data("Invalid quiz ID", { status: 400 });
     }
+    const { quizId } = parsed.data;
     // Scope the quiz to this lesson so a quiz elsewhere can't be reached by
     // posting its id to this route.
     const quiz = getQuizById(db, quizId);
@@ -366,17 +401,7 @@ export async function action({ params, request }: Route.ActionArgs) {
       throw data("Quiz not found", { status: 404 });
     }
 
-    // Collect answers: form fields named "question-{questionId}" with value = optionId
-    const selectedAnswers: Record<number, number> = {};
-    for (const [key, value] of formData.entries()) {
-      if (key.startsWith("question-")) {
-        const questionId = Number(key.replace("question-", ""));
-        const optionId = Number(value);
-        if (!isNaN(questionId) && !isNaN(optionId)) {
-          selectedAnswers[questionId] = optionId;
-        }
-      }
-    }
+    const selectedAnswers = selectedAnswersFrom(formData);
 
     const result = computeResult(
       db,
