@@ -9,7 +9,7 @@ import { landing } from "~/modules/landing/index.server";
 import { SiteHeader } from "~/components/landing/site-header";
 import { Hero } from "~/components/landing/hero";
 import { StatsStrip } from "~/components/landing/stats-strip";
-import { FeaturedCourses } from "~/components/landing/featured-courses";
+import { PopularCourses } from "~/components/landing/popular-courses";
 import { HowItWorks } from "~/components/landing/how-it-works";
 import { CategoriesSection } from "~/components/landing/categories-section";
 import { InstructorsSection } from "~/components/landing/instructors-section";
@@ -62,10 +62,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <SiteHeader signedIn={signedIn} />
       <Hero signedIn={signedIn} continueLearning={page.continueLearning} />
       <StatsStrip
-        totalCourses={page.stats.courseCount}
-        totalCategories={page.stats.categoryCount}
+        courseCount={page.stats.courseCount}
+        categoryCount={page.stats.categoryCount}
       />
-      <FeaturedCourses featuredCourses={page.popularCourses} />
+      <PopularCourses courses={page.popularCourses} />
       <HowItWorks />
       <CategoriesSection categories={page.categories} />
       <InstructorsSection instructors={page.instructors} />

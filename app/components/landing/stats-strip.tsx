@@ -24,17 +24,17 @@ function Stat({
 }
 
 export function StatsStrip({
-  totalCourses,
-  totalCategories,
+  courseCount,
+  categoryCount,
 }: {
-  totalCourses: number;
-  totalCategories: number;
+  courseCount: number;
+  categoryCount: number;
 }) {
   return (
     <section className="border-y border-border bg-muted/50 py-16">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 sm:grid-cols-3">
-        <Stat icon={BookOpen} value={totalCourses} label="Available Courses" />
-        <Stat icon={GraduationCap} value={totalCategories} label="Categories" />
+        <Stat icon={BookOpen} value={courseCount} label="Available Courses" />
+        <Stat icon={GraduationCap} value={categoryCount} label="Categories" />
         <Stat icon={Users} value="Self-paced" label="Learn on your schedule" />
       </div>
     </section>

@@ -10,7 +10,7 @@ import {
 import { CourseImage } from "~/components/course-image";
 import type { PopularCourse } from "~/modules/landing/index.server";
 
-function FeaturedCourseCard({ course }: { course: PopularCourse }) {
+function PopularCourseCard({ course }: { course: PopularCourse }) {
   return (
     <Link to={`/courses/${course.slug}`} className="group">
       <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
@@ -50,12 +50,8 @@ function FeaturedCourseCard({ course }: { course: PopularCourse }) {
   );
 }
 
-export function FeaturedCourses({
-  featuredCourses,
-}: {
-  featuredCourses: PopularCourse[];
-}) {
-  if (featuredCourses.length === 0) return null;
+export function PopularCourses({ courses }: { courses: PopularCourse[] }) {
+  if (courses.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-6 py-20">
       <div className="mb-10 flex items-end justify-between">
@@ -73,8 +69,8 @@ export function FeaturedCourses({
         </Button>
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {featuredCourses.map((course) => (
-          <FeaturedCourseCard key={course.id} course={course} />
+        {courses.map((course) => (
+          <PopularCourseCard key={course.id} course={course} />
         ))}
       </div>
     </section>
