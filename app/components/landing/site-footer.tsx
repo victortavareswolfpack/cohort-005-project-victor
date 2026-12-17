@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { LandingCategory } from "~/modules/landing/index.server";
+import type { LandingPage } from "~/modules/landing/index.server";
 import { categoryHref } from "./categories-section";
 
 // Footer columns show at most this many categories; the rest are a click
@@ -47,14 +47,27 @@ function accountLinks(signedIn: boolean): FooterLink[] {
       ];
 }
 
+// Link only to sections the page renders: an empty one renders nothing.
+function exploreLinks(page: LandingPage): FooterLink[] {
+  return [
+    { label: "How it works", to: "/#how-it-works" },
+    ...(page.instructors.length > 0
+      ? [{ label: "Instructors", to: "/#instructors" }]
+      : []),
+    ...(page.testimonials.length > 0
+      ? [{ label: "What students say", to: "/#testimonials" }]
+      : []),
+  ];
+}
+
 export function SiteFooter({
   signedIn,
-  categories,
+  page,
 }: {
   signedIn: boolean;
-  categories: LandingCategory[];
+  page: LandingPage;
 }) {
-  const categoryLinks = categories
+  const categoryLinks = page.categories
     .slice(0, FOOTER_CATEGORY_LIMIT)
     .map((c) => ({ label: c.name, to: categoryHref(c.slug) }));
   return (
@@ -72,14 +85,7 @@ export function SiteFooter({
           title="Learn"
           links={[{ label: "All courses", to: "/courses" }, ...categoryLinks]}
         />
-        <FooterColumn
-          title="Explore"
-          links={[
-            { label: "How it works", to: "/#how-it-works" },
-            { label: "Instructors", to: "/#instructors" },
-            { label: "What students say", to: "/#testimonials" },
-          ]}
-        />
+        <FooterColumn title="Explore" links={exploreLinks(page)} />
         <FooterColumn title="Account" links={accountLinks(signedIn)} />
       </div>
     </footer>

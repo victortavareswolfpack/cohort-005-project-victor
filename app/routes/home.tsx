@@ -70,7 +70,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <CategoriesSection categories={page.categories} />
       <InstructorsSection instructors={page.instructors} />
       <TestimonialsSection testimonials={page.testimonials} />
-      <SiteFooter signedIn={signedIn} categories={page.categories} />
+      <SiteFooter signedIn={signedIn} page={page} />
       <DevUI {...devUI} currentUser={currentUser} />
     </div>
   );
