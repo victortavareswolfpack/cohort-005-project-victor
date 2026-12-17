@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, BookOpen, User } from "lucide-react";
+import { ArrowRight, BookOpen, User, Users } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -8,18 +8,9 @@ import {
   CardHeader,
 } from "~/components/ui/card";
 import { CourseImage } from "~/components/course-image";
+import type { PopularCourse } from "~/modules/landing/index.server";
 
-type FeaturedCourse = {
-  id: number;
-  slug: string;
-  title: string;
-  description: string;
-  coverImageUrl: string | null;
-  instructorName: string | null;
-  lessonCount: number;
-};
-
-function FeaturedCourseCard({ course }: { course: FeaturedCourse }) {
+function FeaturedCourseCard({ course }: { course: PopularCourse }) {
   return (
     <Link to={`/courses/${course.slug}`} className="group">
       <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
@@ -41,11 +32,17 @@ function FeaturedCourseCard({ course }: { course: FeaturedCourse }) {
         <CardFooter className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <User className="size-3" />
-            {course.instructorName ?? "Instructor"}
+            {course.instructorName}
           </span>
-          <span className="flex items-center gap-1">
-            <BookOpen className="size-3" />
-            {course.lessonCount} lessons
+          <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1">
+              <Users className="size-3" />
+              {course.enrollmentCount} enrolled
+            </span>
+            <span className="flex items-center gap-1">
+              <BookOpen className="size-3" />
+              {course.lessonCount} lessons
+            </span>
           </span>
         </CardFooter>
       </Card>
@@ -56,16 +53,14 @@ function FeaturedCourseCard({ course }: { course: FeaturedCourse }) {
 export function FeaturedCourses({
   featuredCourses,
 }: {
-  featuredCourses: FeaturedCourse[];
+  featuredCourses: PopularCourse[];
 }) {
   if (featuredCourses.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-6 py-20">
       <div className="mb-10 flex items-end justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
-            Featured Courses
-          </h2>
+          <h2 className="text-3xl font-bold tracking-tight">Popular Courses</h2>
           <p className="mt-2 text-muted-foreground">
             Start learning with our most popular courses
           </p>
