@@ -249,6 +249,18 @@ describe("testimonials", () => {
     });
     expect(testimonials.map((t) => t.studentName)).not.toContain("Rater 0");
   });
+
+  it("leaves out ratings from anyone who is not a Student", () => {
+    rate(addUser("Ivy", UserRole.Instructor).id, base.course.id, 5);
+    rate(addUser("Ada", UserRole.Admin).id, base.course.id, 5);
+    rate(addUser("Sam").id, base.course.id, 4);
+
+    const names = landing()
+      .get(null)
+      .testimonials.map((t) => t.studentName);
+
+    expect(names).toEqual(["Sam"]);
+  });
 });
 
 describe("continue learning", () => {

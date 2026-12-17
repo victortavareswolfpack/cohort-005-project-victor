@@ -176,7 +176,13 @@ function getTestimonials(database: Db): Testimonial[] {
     .from(courseRatings)
     .innerJoin(users, eq(courseRatings.userId, users.id))
     .innerJoin(courses, eq(courseRatings.courseId, courses.id))
-    .where(and(isPublished, gte(courseRatings.rating, TESTIMONIAL_MIN_RATING)))
+    .where(
+      and(
+        isPublished,
+        eq(users.role, UserRole.Student),
+        gte(courseRatings.rating, TESTIMONIAL_MIN_RATING)
+      )
+    )
     .orderBy(
       desc(courseRatings.rating),
       desc(courseRatings.updatedAt),
