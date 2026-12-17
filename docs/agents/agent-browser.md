@@ -18,6 +18,23 @@ Start the app with `npm run dev` first. The examples below use
 `http://localhost:5173`, the dev server's default address — if `npm run dev`
 printed a different one, use that.
 
+### Signing in
+
+Most pages need a user in the session. `npm run db:seed` always creates the
+same users, so sign in by id rather than looking one up:
+
+| id  | Name        | Role                                              |
+| --- | ----------- | ------------------------------------------------- |
+| 1   | Alex Rivera | admin                                             |
+| 2   | Sarah Chen  | instructor                                        |
+| 5   | Emma Wilson | student, enrolled in `introduction-to-typescript` |
+
+```bash
+agent-browser open http://localhost:5173/
+agent-browser eval "fetch('/api/switch-user', {method: 'POST', body: new URLSearchParams({userId: '5'})}).then(r => r.status)"
+agent-browser open http://localhost:5173/courses/introduction-to-typescript/lessons/1
+```
+
 A screenshot is pixels. To verify a fix you need a yes or a no, so read the
 DOM:
 

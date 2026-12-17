@@ -44,7 +44,16 @@ change to how the module stores its data leaves its tests alone.
 
 ## Keep files under 5000 tokens
 
-Keep every file under 5000 tokens.
+Keep every file under 5000 tokens. `npm run lint:tokens` enforces it; files
+that were already over are listed in `scripts/file-tokens-baseline.json` and
+may not grow.
+
+## A split or move lands in its own commit
+
+When a change needs code moved or a file split first, the move is its own
+commit, before the commit that changes behaviour. Fail a commit that moves
+code and changes what it does at once: the reviewer cannot tell a moved line
+from an edited one.
 
 ## Wrap related writes in a transaction
 

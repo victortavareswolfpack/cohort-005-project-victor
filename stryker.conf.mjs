@@ -32,7 +32,11 @@ const config = {
   // first run without a cache, does not apply. The gain: after you correct
   // one mutant, Stryker examines again only the mutants that your correction
   // can affect. The cache is a local file, and `.gitignore` excludes it.
-  incremental: true,
+  //
+  // Off in CI. A CI run starts with no cache, so there is nothing to gain, and
+  // an agent that edits between runs has seen the cache report a mutant as
+  // surviving after a test already killed it.
+  incremental: !process.env.CI,
   incrementalFile: "reports/stryker-incremental.json",
   // Keep this list empty. `scripts/mutate-diff.ts` supplies the files of the
   // current change through `--mutate` for each run.

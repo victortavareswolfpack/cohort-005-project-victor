@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
@@ -10,6 +11,8 @@ import { diffLines } from "./diff-lines";
 import { reviewSchema } from "./review-schema";
 
 const BASE_REF = required("BASE_REF");
+// The agent writes it; the workflow posts it. See prompt.md.
+const VERDICT_FILE = "/tmp/review-verdict.md";
 
 // The agent fixes and commits, writes the verdict file, and hands back the
 // findings it left. The workflow pushes the commits, posts the verdict and
@@ -35,16 +38,31 @@ const git = (...args: string[]): string =>
 // The diff after the agent's commits: the comments land on that.
 const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
-const comments = found.filter(({ path: file, line }) => {
-  if (hunks.get(file)?.has(line)) return true;
-  console.error(`Dropping the comment on ${file}:${line}: not in the diff.`);
-  return false;
-});
+const onDiff = ({ path: file, line }: (typeof found)[number]): boolean =>
+  hunks.get(file)?.has(line) ?? false;
+const comments = found.filter(onDiff);
+
+// GitHub refuses an inline comment off the diff, so those findings go in the
+// verdict instead: the inline comments are the only other place they live.
+const offDiff = found.filter((comment) => !onDiff(comment));
+if (offDiff.length > 0) {
+  const section = [
+    "",
+    "## Findings off the diff",
+    "",
+    ...offDiff.map(
+      ({ path: file, line, body }) =>
+        `- \`${file}:${line}\`: ${body.replaceAll("\n", "\n  ")}`
+    ),
+    "",
+  ].join("\n");
+  fs.appendFileSync(VERDICT_FILE, section);
+}
 
 // The request body for POST /repos/{owner}/{repo}/pulls/{n}/reviews.
 writeJson("review-comments.json", {
   commit_id: git("rev-parse", "HEAD").trim(),
   event: "COMMENT",
-  body: "The findings this review left for you, on their lines. The verdict is in its own comment.",
+  body: "The findings this review left for you, on their lines. The verdict comment lists what the review fixed.",
   comments: comments.map((comment) => ({ ...comment, side: "RIGHT" })),
 });

@@ -90,6 +90,25 @@
   },
   "overrides": [
     {
+      // A shared component works under any route, so it takes its props as a
+      // type of its own or from a module, never from one route's generated
+      // types.
+      "files": ["app/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/routes/+types/*", "**/+types/*"],
+                "message": "A shared component may not use a route's generated types. Declare a props type here, or import one from a module's entry point."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "app/routes/**",
         "app/root.tsx",
