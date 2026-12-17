@@ -21,8 +21,8 @@ import {
 
 export type Db = BetterSQLite3Database<typeof schema>;
 
-/** Who is looking. Null when nobody is signed in. */
-export type LandingViewer = { userId: number; role: UserRole } | null;
+/** The signed-in Person looking at the page. */
+export type LandingPerson = { userId: number; role: UserRole };
 
 export const POPULAR_COURSE_LIMIT = 3;
 export const INSTRUCTOR_LIMIT = 4;
@@ -85,7 +85,7 @@ export type LandingPage = {
   categories: LandingCategory[];
   instructors: LandingInstructor[];
   testimonials: Testimonial[];
-  /** Null unless the viewer is a Student; empty if they have nothing in progress. */
+  /** Null unless the Person is a Student; empty if they have nothing in progress. */
   continueLearning: ContinueLearningCourse[] | null;
 };
 
@@ -288,7 +288,7 @@ function getContinueLearning(
 
 export function getLandingPage(
   database: Db,
-  viewer: LandingViewer
+  person: LandingPerson | null
 ): LandingPage {
   const landingCategories = getCategories(database);
   return {
@@ -301,8 +301,8 @@ export function getLandingPage(
     instructors: getInstructors(database),
     testimonials: getTestimonials(database),
     continueLearning:
-      viewer?.role === UserRole.Student
-        ? getContinueLearning(database, viewer.userId)
+      person?.role === UserRole.Student
+        ? getContinueLearning(database, person.userId)
         : null,
   };
 }

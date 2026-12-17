@@ -2,7 +2,7 @@ import { db } from "~/db";
 import {
   getLandingPage,
   type Db,
-  type LandingViewer,
+  type LandingPerson,
 } from "./lib/landing-page";
 
 export type {
@@ -10,7 +10,7 @@ export type {
   LandingCategory,
   LandingInstructor,
   LandingPage,
-  LandingViewer,
+  LandingPerson,
   PopularCourse,
   Testimonial,
 } from "./lib/landing-page";
@@ -22,11 +22,12 @@ export type {
 export function createLanding(database: Db) {
   return {
     /**
-     * Everything `/` shows. Popular means most enrolments; only published
-     * courses count. `continueLearning` is filled in for Students only.
+     * Everything `/` shows. Popular means most Enrollments; only published
+     * courses count. `continueLearning` is filled in for Students only;
+     * pass null when nobody is signed in.
      */
-    get(viewer: LandingViewer) {
-      return getLandingPage(database, viewer);
+    get(person: LandingPerson | null) {
+      return getLandingPage(database, person);
     },
   };
 }

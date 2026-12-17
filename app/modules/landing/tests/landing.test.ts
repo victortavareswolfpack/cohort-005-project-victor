@@ -3,7 +3,7 @@ import { createTestDb, seedBaseData, type TestDb } from "~/test/setup";
 import * as schema from "~/db/schema";
 import { CourseStatus, LessonProgressStatus, UserRole } from "~/db/schema";
 import { markdown } from "~/lib/text";
-import { createLanding, type LandingViewer } from "../index.server";
+import { createLanding, type LandingPerson } from "../index.server";
 
 let db: TestDb;
 let base: ReturnType<typeof seedBaseData>;
@@ -108,7 +108,7 @@ function rate(userId: number, courseId: number, rating: number) {
 }
 
 const landing = () => createLanding(db);
-const student = (): LandingViewer => ({
+const student = (): LandingPerson => ({
   userId: base.user.id,
   role: UserRole.Student,
 });
@@ -116,7 +116,7 @@ const student = (): LandingViewer => ({
 // ─── Tests ───
 
 describe("popular courses", () => {
-  it("ranks published courses by enrolments, most first", () => {
+  it("ranks published courses by Enrollments, most first", () => {
     const quiet = addCourse("Quiet");
     const busy = addCourse("Busy");
     enrolMany(quiet.id, 1);
@@ -264,7 +264,7 @@ describe("testimonials", () => {
 });
 
 describe("continue learning", () => {
-  it("is null for a visitor, an instructor and an admin", () => {
+  it("is null when nobody is signed in, and for an Instructor and a Platform Admin", () => {
     enrol(base.user.id, base.course.id);
     const page = landing();
 
@@ -278,7 +278,7 @@ describe("continue learning", () => {
     ).toBeNull();
   });
 
-  it("is empty for a student with nothing in progress", () => {
+  it("is empty for a Student with nothing in progress", () => {
     const done = addCourse("Done");
     enrol(base.user.id, done.id, "2026-01-01T00:00:00.000Z");
 
