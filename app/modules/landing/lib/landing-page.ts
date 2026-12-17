@@ -92,7 +92,6 @@ export type LandingPage = {
 const isPublished = eq(courses.status, CourseStatus.Published);
 
 function lessonCountsByCourse(database: Db, courseIds: number[]) {
-  if (courseIds.length === 0) return new Map<number, number>();
   const rows = database
     .select({ courseId: modules.courseId, lessonCount: count(lessons.id) })
     .from(modules)
@@ -267,7 +266,6 @@ function getContinueLearning(
   userId: number
 ): ContinueLearningCourse[] {
   const inProgress = getInProgressCourses(database, userId);
-  if (inProgress.length === 0) return [];
   const allLessons = getLessonsWithProgress(
     database,
     userId,
