@@ -55,7 +55,7 @@ function exploreLinks(page: LandingPage): FooterLink[] {
       ? [{ label: "Instructors", to: "/#instructors" }]
       : []),
     ...(page.testimonials.length > 0
-      ? [{ label: "What students say", to: "/#testimonials" }]
+      ? [{ label: "Student ratings", to: "/#testimonials" }]
       : []),
   ];
 }

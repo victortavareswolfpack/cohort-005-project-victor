@@ -14,8 +14,8 @@ export function TestimonialsSection({
     <section id="testimonials" className="border-y border-border bg-muted/50">
       <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
-          title="What students say"
-          subtitle="Recent ratings from people taking our courses."
+          title="Rated highly by Students"
+          subtitle="Top ratings from Students taking our courses."
         />
         <ul className="mt-10 grid gap-6 sm:grid-cols-3">
           {testimonials.map((t) => (

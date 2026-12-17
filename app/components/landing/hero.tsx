@@ -33,16 +33,23 @@ const PREVIEW_LESSONS = [
   { title: "Build a typed API client", done: false },
 ];
 
-// Illustration only: shows a visitor what a course looks like from inside.
+// Not a real course: shows someone who isn't signed in, or has nothing in
+// progress, what a course looks like from inside. Labelled as an example so
+// it can't pass for one.
 function LearningPreview() {
   return (
     <div
       aria-hidden="true"
       className="rounded-2xl border border-border bg-card p-6 shadow-lg"
     >
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        Module 1 · Foundations
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          Module 1 · Foundations
+        </p>
+        <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+          Example
+        </span>
+      </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
         <div className="h-full w-1/2 rounded-full bg-primary" />
       </div>
@@ -79,7 +86,7 @@ export function Hero({
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-28">
       <div>
         <p className="mb-4 inline-flex rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-          Courses for developers, by developers
+          Self-paced courses for developers
         </p>
         <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
           Learn to code,

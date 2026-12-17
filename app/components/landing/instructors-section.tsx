@@ -15,8 +15,8 @@ export function InstructorsSection({
   return (
     <section id="instructors" className="mx-auto max-w-6xl px-6 py-20">
       <SectionHeading
-        title="Learn from working developers"
-        subtitle="Our instructors build software for a living."
+        title="Meet the instructors"
+        subtitle="The people who teach the most Students on Cadence."
       />
       <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {instructors.map((instructor) => (
