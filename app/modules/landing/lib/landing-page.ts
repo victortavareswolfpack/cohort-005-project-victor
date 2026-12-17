@@ -28,7 +28,7 @@ export const POPULAR_COURSE_LIMIT = 3;
 export const INSTRUCTOR_LIMIT = 4;
 export const TESTIMONIAL_LIMIT = 3;
 export const CONTINUE_LEARNING_LIMIT = 3;
-// A testimonial is a learner who rated a course this well or better.
+// A testimonial is a Student who rated a course this well or better.
 export const TESTIMONIAL_MIN_RATING = 4;
 
 export type PopularCourse = {
@@ -55,13 +55,13 @@ export type LandingInstructor = {
   avatarUrl: string | null;
   bio: string | null;
   courseCount: number;
-  learnerCount: number;
+  studentCount: number;
 };
 
 export type Testimonial = {
   id: number;
-  learnerName: string;
-  learnerAvatarUrl: string | null;
+  studentName: string;
+  studentAvatarUrl: string | null;
   rating: number;
   courseTitle: string;
   courseSlug: string;
@@ -144,7 +144,7 @@ function getCategories(database: Db): LandingCategory[] {
 }
 
 function getInstructors(database: Db): LandingInstructor[] {
-  const learnerCount = sql<number>`count(distinct ${enrollments.userId})`;
+  const studentCount = sql<number>`count(distinct ${enrollments.userId})`;
   return database
     .select({
       id: users.id,
@@ -152,13 +152,13 @@ function getInstructors(database: Db): LandingInstructor[] {
       avatarUrl: users.avatarUrl,
       bio: users.bio,
       courseCount: sql<number>`count(distinct ${courses.id})`,
-      learnerCount,
+      studentCount,
     })
     .from(users)
     .innerJoin(courses, and(eq(courses.instructorId, users.id), isPublished))
     .leftJoin(enrollments, eq(enrollments.courseId, courses.id))
     .groupBy(users.id)
-    .orderBy(desc(learnerCount), users.name)
+    .orderBy(desc(studentCount), users.name)
     .limit(INSTRUCTOR_LIMIT)
     .all();
 }
@@ -167,8 +167,8 @@ function getTestimonials(database: Db): Testimonial[] {
   return database
     .select({
       id: courseRatings.id,
-      learnerName: users.name,
-      learnerAvatarUrl: users.avatarUrl,
+      studentName: users.name,
+      studentAvatarUrl: users.avatarUrl,
       rating: courseRatings.rating,
       courseTitle: courses.title,
       courseSlug: courses.slug,

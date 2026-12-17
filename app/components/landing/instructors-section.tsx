@@ -32,7 +32,7 @@ export function InstructorsSection({
             <h3 className="mt-4 font-semibold">{instructor.name}</h3>
             <p className="text-xs text-muted-foreground">
               {plural(instructor.courseCount, "course")} ·{" "}
-              {plural(instructor.learnerCount, "learner")}
+              {plural(instructor.studentCount, "student")}
             </p>
             {instructor.bio && (
               <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">

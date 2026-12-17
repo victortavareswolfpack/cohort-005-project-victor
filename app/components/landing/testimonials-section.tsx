@@ -14,7 +14,7 @@ export function TestimonialsSection({
     <section id="testimonials" className="border-y border-border bg-muted/50">
       <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
-          title="What learners say"
+          title="What students say"
           subtitle="Recent ratings from people taking our courses."
         />
         <ul className="mt-10 grid gap-6 sm:grid-cols-3">
@@ -35,10 +35,10 @@ export function TestimonialsSection({
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <UserAvatar
-                  name={t.learnerName}
-                  avatarUrl={t.learnerAvatarUrl}
+                  name={t.studentName}
+                  avatarUrl={t.studentAvatarUrl}
                 />
-                <span className="text-sm font-medium">{t.learnerName}</span>
+                <span className="text-sm font-medium">{t.studentName}</span>
               </div>
             </li>
           ))}

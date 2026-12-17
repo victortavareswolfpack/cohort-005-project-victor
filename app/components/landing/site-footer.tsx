@@ -77,7 +77,7 @@ export function SiteFooter({
           links={[
             { label: "How it works", to: "/#how-it-works" },
             { label: "Instructors", to: "/#instructors" },
-            { label: "What learners say", to: "/#testimonials" },
+            { label: "What students say", to: "/#testimonials" },
           ]}
         />
         <FooterColumn title="Account" links={accountLinks(signedIn)} />

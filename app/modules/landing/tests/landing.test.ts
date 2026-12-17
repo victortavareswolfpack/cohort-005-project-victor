@@ -91,9 +91,9 @@ function enrol(userId: number, courseId: number, completedAt?: string) {
     .get();
 }
 
-function enrolMany(courseId: number, learners: number) {
-  for (let i = 0; i < learners; i++) {
-    enrol(addUser(`Learner ${i}`).id, courseId);
+function enrolMany(courseId: number, students: number) {
+  for (let i = 0; i < students; i++) {
+    enrol(addUser(`Student ${i}`).id, courseId);
   }
 }
 
@@ -195,7 +195,7 @@ describe("stats and categories", () => {
 });
 
 describe("instructors", () => {
-  it("ranks instructors by distinct learners, with their published courses", () => {
+  it("ranks instructors by distinct Students, with their published courses", () => {
     const other = addUser("Olive Other", UserRole.Instructor);
     const second = addCourse("Second", { instructorId: base.instructor.id });
     addCourse("Draft", {
@@ -203,14 +203,14 @@ describe("instructors", () => {
       status: CourseStatus.Draft,
     });
     const otherCourse = addCourse("Other", { instructorId: other.id });
-    const learner = addUser("Repeat");
-    enrol(learner.id, base.course.id);
-    enrol(learner.id, second.id);
+    const student = addUser("Repeat");
+    enrol(student.id, base.course.id);
+    enrol(student.id, second.id);
     enrolMany(otherCourse.id, 2);
 
     const instructors = landing()
       .get(null)
-      .instructors.map((i) => [i.name, i.courseCount, i.learnerCount]);
+      .instructors.map((i) => [i.name, i.courseCount, i.studentCount]);
 
     expect(instructors).toEqual([
       ["Olive Other", 1, 2],
@@ -232,13 +232,13 @@ describe("instructors", () => {
 describe("testimonials", () => {
   it("shows real ratings of four stars or more, best first, at most three", () => {
     const ratings = [3, 4, 5, 5, 4];
-    const learners = ratings.map((r, i) => {
-      const learner = addUser(`Rater ${i}`);
-      rate(learner.id, base.course.id, r);
-      return learner;
+    const students = ratings.map((r, i) => {
+      const student = addUser(`Rater ${i}`);
+      rate(student.id, base.course.id, r);
+      return student;
     });
     const draft = addCourse("Draft", { status: CourseStatus.Draft });
-    rate(learners[0].id, draft.id, 5);
+    rate(students[0].id, draft.id, 5);
 
     const testimonials = landing().get(null).testimonials;
 
@@ -247,7 +247,7 @@ describe("testimonials", () => {
       courseTitle: "Test Course",
       courseSlug: "test-course",
     });
-    expect(testimonials.map((t) => t.learnerName)).not.toContain("Rater 0");
+    expect(testimonials.map((t) => t.studentName)).not.toContain("Rater 0");
   });
 });
 
@@ -278,7 +278,7 @@ describe("continue learning", () => {
     enrol(base.user.id, base.course.id);
     complete(base.user.id, first);
     complete(base.user.id, third);
-    const someoneElse = addUser("Other learner");
+    const someoneElse = addUser("Other student");
     complete(someoneElse.id, second);
 
     const [course] = landing().get(student()).continueLearning ?? [];
