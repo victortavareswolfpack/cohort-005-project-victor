@@ -330,6 +330,18 @@ describe("continue learning", () => {
     });
   });
 
+  it("leaves out a course that is no longer published", () => {
+    const archived = addCourse("Archived", { status: CourseStatus.Archived });
+    enrol(base.user.id, archived.id);
+    enrol(base.user.id, base.course.id);
+
+    const ids = (landing().get(student()).continueLearning ?? []).map(
+      (c) => c.courseId
+    );
+
+    expect(ids).toEqual([base.course.id]);
+  });
+
   it("shows at most three courses", () => {
     for (let i = 0; i < 4; i++) {
       enrol(base.user.id, addCourse(`Course ${i}`).id);

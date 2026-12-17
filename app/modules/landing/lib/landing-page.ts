@@ -206,7 +206,8 @@ function getInProgressCourses(database: Db, userId: number) {
     .where(
       and(
         eq(enrollments.userId, userId),
-        sql`${enrollments.completedAt} is null`
+        sql`${enrollments.completedAt} is null`,
+        isPublished
       )
     )
     .orderBy(desc(enrollments.enrolledAt), desc(enrollments.id))
